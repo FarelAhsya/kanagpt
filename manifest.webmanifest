@@ -1,6 +1,6 @@
 {
-  "name": "Kana Days - Japanese Flashcards",
-  "short_name": "Kana Days",
+  "name": "KanaGPT - Japanese Flashcards",
+  "short_name": "KanaGPT",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f8f6fa",
