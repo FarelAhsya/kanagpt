@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f4fb">
+  <meta name="description" content="Belajar Hiragana dan Katakana dengan flashcard.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Kana Days</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Kana Days beranda"><span class="brand-mark">あ</span><span>Kana Days<small>Japanese, one card at a time.</small></span></a>
+      <button class="icon-button" id="installBtn" hidden aria-label="Install aplikasi">↓</button>
+    </header>
+
+    <main>
+      <section id="homeScreen" class="screen active">
+        <div class="welcome">
+          <p class="eyebrow">KONNICHIWA!</p>
+          <h1>Belajar sedikit,<br><span>maju setiap hari.</span></h1>
+          <p class="muted">Latih ingatanmu dengan kartu Hiragana dan Katakana.</p>
+        </div>
+
+        <div class="streak-card">
+          <div><span class="eyebrow">PROGRESS BELAJARMU</span><h2 id="masteredCount">0 / 92</h2><p class="muted">Karakter sudah dikuasai</p></div>
+          <div class="progress-ring"><span id="overallPercent">0%</span></div>
+        </div>
+
+        <div class="section-heading"><h2>Pilih materi</h2><span class="muted small">46 karakter per kategori</span></div>
+        <div class="category-grid">
+          <button class="category-card hira" data-deck="hiragana"><span class="kana-big">あ</span><span class="category-name">Hiragana</span><span class="category-desc">あ い う え お</span><span class="card-arrow">Mulai belajar ↗</span></button>
+          <button class="category-card kata" data-deck="katakana"><span class="kana-big">ア</span><span class="category-name">Katakana</span><span class="category-desc">ア イ ウ エ オ</span><span class="card-arrow">Mulai belajar ↗</span></button>
+        </div>
+
+        <div class="section-heading"><h2>Aktivitas belajar</h2></div>
+        <div class="activity-list">
+          <button class="activity-row" id="reviewBtn"><span class="activity-icon pink">↻</span><span><b>Review karakter</b><small>Ulangi kartu yang belum hafal</small></span><span class="row-arrow">›</span></button>
+          <button class="activity-row" id="quizBtn"><span class="activity-icon green">✳</span><span><b>Quick quiz</b><small>Uji ingatanmu dengan 10 soal</small></span><span class="row-arrow">›</span></button>
+        </div>
+      </section>
+
+      <section id="studyScreen" class="screen">
+        <button class="back-link" id="backHome">← Beranda</button>
+        <div class="study-heading"><div><p class="eyebrow" id="deckEyebrow">HURUF JEPANG</p><h1 id="deckTitle">Hiragana</h1></div><button class="soft-button" id="shuffleBtn">⤨ Acak</button></div>
+        <div class="study-meta"><span id="cardPosition">1 dari 46</span><span id="deckProgress">0% dikuasai</span></div>
+        <div class="thin-progress"><span id="deckProgressBar"></span></div>
+        <button class="flashcard" id="flashcard" aria-label="Balik kartu">
+          <span class="card-hint" id="cardHint">KARAKTER</span>
+          <span class="card-kana" id="cardKana">あ</span>
+          <span class="card-romaji" id="cardRomaji">Tap untuk melihat jawaban</span>
+          <span class="flip-hint">↻ Ketuk kartu untuk membalik</span>
+        </button>
+        <div class="answer-actions">
+          <button class="answer-button unknown" id="unknownBtn"><span>×</span><b>Belum hafal</b></button>
+          <button class="answer-button known" id="knownBtn"><span>✓</span><b>Sudah hafal</b></button>
+        </div>
+        <div class="navigation"><button id="prevBtn" class="soft-button">← Sebelumnya</button><button id="nextBtn" class="soft-button">Berikutnya →</button></div>
+        <p class="muted center tiny">Progress tersimpan otomatis di perangkat ini.</p>
+      </section>
+
+      <section id="quizScreen" class="screen">
+        <button class="back-link" id="quizBack">← Beranda</button>
+        <div class="quiz-head"><p class="eyebrow">QUICK QUIZ</p><h1>Seberapa hafal<br><span>kana-mu?</span></h1><div class="thin-progress"><span id="quizBar"></span></div><p class="muted" id="quizCounter">Soal 1 dari 10</p></div>
+        <div class="quiz-card"><p class="eyebrow">PILIH ROMAJI YANG BENAR</p><div class="quiz-kana" id="quizKana">あ</div><div class="quiz-options" id="quizOptions"></div><p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p><button id="nextQuestion" class="primary-button" disabled>Lanjutkan →</button></div>
+      </section>
+
+      <section id="resultScreen" class="screen">
+        <div class="result-card"><div class="result-spark">✳</div><p class="eyebrow">SESI SELESAI</p><h1>Kerja bagus!</h1><p class="muted">Kamu sudah menyelesaikan sesi latihan.</p><div class="result-score" id="resultScore">0/10</div><p id="resultMessage" class="muted"></p><button class="primary-button" id="retryQuiz">Coba lagi</button><button class="text-button" id="resultHome">Kembali ke beranda</button></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item selected" id="navHome"><span>⌂</span>Beranda</button>
+      <button class="nav-item" id="navStudy"><span>▤</span>Flashcard</button>
+      <button class="nav-item" id="navQuiz"><span>✳</span>Quiz</button>
+    </nav>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

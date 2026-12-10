@@ -1,0 +1,17 @@
+{
+  "name": "Kana Days - Japanese Flashcards",
+  "short_name": "Kana Days",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8f6fa",
+  "theme_color": "#f7f4fb",
+  "description": "Belajar Hiragana dan Katakana dengan flashcard.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

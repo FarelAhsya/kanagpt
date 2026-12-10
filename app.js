@@ -1,0 +1,32 @@
+const hiragana=[["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"],["か","ka"],["き","ki"],["く","ku"],["け","ke"],["こ","ko"],["さ","sa"],["し","shi"],["す","su"],["せ","se"],["そ","so"],["た","ta"],["ち","chi"],["つ","tsu"],["て","te"],["と","to"],["な","na"],["に","ni"],["ぬ","nu"],["ね","ne"],["の","no"],["は","ha"],["ひ","hi"],["ふ","fu"],["へ","he"],["ほ","ho"],["ま","ma"],["み","mi"],["む","mu"],["め","me"],["も","mo"],["や","ya"],["ゆ","yu"],["よ","yo"],["ら","ra"],["り","ri"],["る","ru"],["れ","re"],["ろ","ro"],["わ","wa"],["を","wo"],["ん","n"]];
+const katakana=[["ア","a"],["イ","i"],["ウ","u"],["エ","e"],["オ","o"],["カ","ka"],["キ","ki"],["ク","ku"],["ケ","ke"],["コ","ko"],["サ","sa"],["シ","shi"],["ス","su"],["セ","se"],["ソ","so"],["タ","ta"],["チ","chi"],["ツ","tsu"],["テ","te"],["ト","to"],["ナ","na"],["ニ","ni"],["ヌ","nu"],["ネ","ne"],["ノ","no"],["ハ","ha"],["ヒ","hi"],["フ","fu"],["ヘ","he"],["ホ","ho"],["マ","ma"],["ミ","mi"],["ム","mu"],["メ","me"],["モ","mo"],["ヤ","ya"],["ユ","yu"],["ヨ","yo"],["ラ","ra"],["リ","ri"],["ル","ru"],["レ","re"],["ロ","ro"],["ワ","wa"],["ヲ","wo"],["ン","n"]];
+const $=id=>document.getElementById(id);
+const getProgress=()=>JSON.parse(localStorage.getItem("kanaDaysProgress")||'{"hiragana":{},"katakana":{}}');
+let progress=getProgress(),deckName="hiragana",cards=hiragana,index=0,order=[],revealed=false,quiz=[],qIndex=0,score=0,answered=false;
+function save(){localStorage.setItem("kanaDaysProgress",JSON.stringify(progress));updateHome()}
+function mastered(deck){return Object.values(progress[deck]||{}).filter(v=>v==="known").length}
+function updateHome(){let total=mastered("hiragana")+mastered("katakana");$("masteredCount").textContent=total+" / 92";$("overallPercent").textContent=Math.round(total/92*100)+"%";document.querySelector(".progress-ring").style.setProperty("--progress",(total/92*100)+"%")}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("selected"));if(id==="homeScreen")$("navHome").classList.add("selected");if(id==="studyScreen")$("navStudy").classList.add("selected");if(id==="quizScreen")$("navQuiz").classList.add("selected")}
+function shuffled(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startDeck(name,review=false){deckName=name;cards=name==="hiragana"?hiragana:katakana;order=cards.map((_,i)=>i);if(review){order=order.filter(i=>progress[name][cards[i][0]]!=="known");if(!order.length){alert("Semua karakter di kategori ini sudah kamu tandai hafal. Bagus!");return}}index=0;$("deckTitle").textContent=name==="hiragana"?"Hiragana":"Katakana";$("deckEyebrow").textContent="46 KARAKTER DASAR";showScreen("studyScreen");renderCard()}
+function renderCard(){let item=cards[order[index]];$("cardKana").textContent=item[0];$("cardRomaji").textContent=revealed?item[1]:"Tap untuk melihat jawaban";$("cardHint").textContent=revealed?"ROMAJI":"KARAKTER";$("cardPosition").textContent=(index+1)+" dari "+order.length;let pct=Math.round(mastered(deckName)/46*100);$("deckProgress").textContent=pct+"% dikuasai";$("deckProgressBar").style.width=pct+"%";revealed=false}
+function mark(status){let item=cards[order[index]];progress[deckName][item[0]]=status;save();if(index<order.length-1)index++;else index=0;renderCard()}
+document.querySelectorAll("[data-deck]").forEach(b=>b.onclick=()=>startDeck(b.dataset.deck));
+$("flashcard").onclick=()=>{revealed=!revealed;let item=cards[order[index]];$("cardRomaji").textContent=revealed?item[1]:"Tap untuk melihat jawaban";$("cardHint").textContent=revealed?"ROMAJI":"KARAKTER"};
+$("knownBtn").onclick=()=>mark("known");$("unknownBtn").onclick=()=>mark("review");
+$("shuffleBtn").onclick=()=>{order=shuffled(order);index=0;renderCard()};
+$("prevBtn").onclick=()=>{index=(index-1+order.length)%order.length;renderCard()};
+$("nextBtn").onclick=()=>{index=(index+1)%order.length;renderCard()};
+$("backHome").onclick=()=>showScreen("homeScreen");$("navHome").onclick=()=>showScreen("homeScreen");
+$("navStudy").onclick=()=>startDeck("hiragana");$("navQuiz").onclick=()=>startQuiz();
+$("reviewBtn").onclick=()=>{let h=hiragana.some(c=>progress.hiragana[c[0]]!=="known");startDeck(h?"hiragana":"katakana",true)};
+function startQuiz(){let all=[...hiragana,...katakana];quiz=shuffled(all).slice(0,10);qIndex=0;score=0;showScreen("quizScreen");renderQuestion()}
+function renderQuestion(){answered=false;let item=quiz[qIndex];$("quizKana").textContent=item[0];$("quizCounter").textContent=`Soal ${qIndex+1} dari 10`;$("quizBar").style.width=(qIndex/10*100)+"%";$("quizFeedback").textContent="";$("nextQuestion").disabled=true;$("nextQuestion").textContent=qIndex===9?"Lihat hasil":"Lanjutkan →";let wrong=shuffled([...new Set([...hiragana,...katakana].map(x=>x[1]).filter(x=>x!==item[1]))]).slice(0,3);let opts=shuffled([item[1],...wrong]);$("quizOptions").innerHTML="";opts.forEach(opt=>{let b=document.createElement("button");b.className="option";b.textContent=opt;b.onclick=()=>chooseAnswer(b,opt,item[1]);$("quizOptions").appendChild(b)})}
+function chooseAnswer(btn,choice,correct){if(answered)return;answered=true;document.querySelectorAll(".option").forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add("correct")});if(choice===correct){score++;$("quizFeedback").textContent="Benar! よくできました";}else{btn.classList.add("wrong");$("quizFeedback").textContent="Belum tepat. Jawabannya "+correct.toUpperCase()+"."}$("nextQuestion").disabled=false}
+$("nextQuestion").onclick=()=>{if(qIndex<9){qIndex++;renderQuestion()}else{ $("resultScore").textContent=score+"/10";$("resultMessage").textContent=score>=8?"Hebat! Pertahankan latihanmu.":score>=5?"Bagus. Ulangi beberapa kartu agar makin ingat.":"Terus berlatih. Sedikit demi sedikit.";showScreen("resultScreen")}};
+$("quizBtn").onclick=startQuiz;$("quizBack").onclick=()=>showScreen("homeScreen");$("retryQuiz").onclick=startQuiz;$("resultHome").onclick=()=>showScreen("homeScreen");
+updateHome();
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").hidden=false});
+$("installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("installBtn").hidden=true};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
